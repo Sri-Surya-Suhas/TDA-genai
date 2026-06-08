@@ -1,0 +1,52 @@
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from dotenv import load_dotenv
+
+load_dotenv()
+
+chat_history = [
+    SystemMessage(content="You are a helpful AI assistant")
+]
+
+model = ChatGoogleGenerativeAI(
+    model="gemini-2.5-flash",
+    temperature=0.7
+)
+
+features = {
+    "1": "Explain the following concept:\n",
+    "2": "Summarize the following text:\n",
+    "3": "Generate 5 quiz questions on:\n"
+}
+
+while True:
+
+    print("\n1. Explain Concept")
+    print("2. Summarize Text")
+    print("3. Generate Quiz Questions")
+    print("4. Exit")
+
+    choice = input("Choose feature: ")
+
+    if choice == "4":
+        break
+
+    if choice not in features:  
+        print("Invalid choice")
+        continue
+
+    user_input = input("You: ")
+
+    if not user_input.strip():
+        print("Input cannot be empty!")
+        continue
+
+    final_prompt = features[choice] + user_input
+
+    chat_history.append(HumanMessage(content=final_prompt))
+
+    result = model.invoke(chat_history)
+
+    chat_history.append(AIMessage(content=result.content))
+
+    print("AI:", result.content)
